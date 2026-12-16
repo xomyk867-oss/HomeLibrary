@@ -1,0 +1,32 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LibraryDesktop.MainWindow"
+        Title="Домашняя библиотека" Height="600" Width="900">
+    <Grid Margin="12" RowDefinitions="Auto,*,Auto,Auto">
+        <StackPanel Orientation="Horizontal" Grid.Row="0" Spacing="10">
+            <Button Content="Обновить список" Click="Refresh_Click"/>
+        </StackPanel>
+
+        <DataGrid x:Name="BooksGrid" Grid.Row="1"
+                  AutoGenerateColumns="False" IsReadOnly="True" Margin="0,10,0,10">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                <DataGridTextColumn Header="Название" Binding="{Binding Title}" Width="240"/>
+                <DataGridTextColumn Header="Автор" Binding="{Binding Author.FullName}" Width="180"/>
+                <DataGridTextColumn Header="Жанр" Binding="{Binding Genre.Name}" Width="130"/>
+                <DataGridTextColumn Header="Год" Binding="{Binding PublishYear}" Width="80"/>
+                <DataGridCheckBoxColumn Header="Прочитана" Binding="{Binding IsRead}" Width="100"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Orientation="Horizontal" Grid.Row="2" Spacing="10">
+            <TextBlock Text="ID читателя:" VerticalAlignment="Center"/>
+            <TextBox x:Name="ReaderBox" Width="70" Text="1"/>
+            <Button Content="Выдать выбранную книгу" Click="Issue_Click"/>
+            <Button Content="Вернуть книгу (по активной выдаче)" Click="Return_Click"/>
+        </StackPanel>
+
+        <TextBlock x:Name="StatusText" Grid.Row="3" Margin="0,10,0,0"
+                   Foreground="DarkBlue" TextWrapping="Wrap"/>
+    </Grid>
+</Window>

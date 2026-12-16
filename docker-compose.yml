@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: library_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+      POSTGRES_DB: library_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./db_init.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
