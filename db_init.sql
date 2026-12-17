@@ -1,39 +1,37 @@
-DROP TABLE IF EXISTS loans, books, readers, shelves, genres, authors CASCADE;
-
 CREATE TABLE authors (
     id SERIAL PRIMARY KEY,
-    full_name VARCHAR(200) NOT NULL,
-    country VARCHAR(100)
+    full_name VARCHAR(100) NOT NULL,
+    country VARCHAR(50)
 );
 
 CREATE TABLE genres (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL
+    name VARCHAR(50) NOT NULL UNIQUE
 );
 
 CREATE TABLE shelves (
     id SERIAL PRIMARY KEY,
-    room VARCHAR(100),
-    cabinet VARCHAR(50),
-    shelf_number INT
+    room VARCHAR(50) NOT NULL,
+    cabinet INT NOT NULL,
+    shelf_number INT NOT NULL
 );
 
 CREATE TABLE books (
     id SERIAL PRIMARY KEY,
-    title VARCHAR(250) NOT NULL,
+    title VARCHAR(150) NOT NULL,
     author_id INT REFERENCES authors(id),
     genre_id INT REFERENCES genres(id),
     shelf_id INT REFERENCES shelves(id),
-    publisher VARCHAR(150),
-    publish_year INT,
-    pages INT,
+    publisher VARCHAR(80),
+    publish_year INT CHECK (publish_year > 1800 AND publish_year <= 2026),
+    pages INT CHECK (pages > 0),
     is_read BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE readers (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(150) NOT NULL,
-    phone VARCHAR(30)
+    name VARCHAR(100) NOT NULL,
+    phone VARCHAR(20) CHECK (phone ~ '^\+?[0-9\s\-]+$') 
 );
 
 CREATE TABLE loans (
@@ -41,41 +39,44 @@ CREATE TABLE loans (
     book_id INT REFERENCES books(id),
     reader_id INT REFERENCES readers(id),
     issue_date DATE NOT NULL,
-    due_date DATE NOT NULL,
-    return_date DATE
+    due_date DATE NOT NULL CHECK (due_date >= issue_date), 
+    return_date DATE CHECK (return_date >= issue_date)    
 );
 
 INSERT INTO authors (full_name, country) VALUES
-('Михаил Булгаков', 'Россия'),
-('Лев Толстой', 'Россия'),
-('Фёдор Достоевский', 'Россия'),
-('Александр Пушкин', 'Россия'),
-('Антон Чехов', 'Россия'),
-('Николай Гоголь', 'Россия'),
-('Михаил Лермонтов', 'Россия');
+('Булгаков М.А.', 'Россия'),
+('Достоевский Ф.М.', 'Россия'),
+('Оруэлл Дж.', 'Великобритания'),
+('Стругацкие А. и Б.', 'СССР'),
+('Кинг С.', 'США'),
+('Сапковский А.', 'Польша');
 
 INSERT INTO genres (name) VALUES
 ('Классика'),
-('Роман'),
-('Поэзия'),
-('Драматургия'),
-('Сатира');
+('Фантастика'),
+('Фэнтези'),
+('Ужасы');
 
 INSERT INTO shelves (room, cabinet, shelf_number) VALUES
-('Гостиная', 1, 1),
-('Гостиная', 1, 2),
-('Кабинет', 2, 1);
+('Зал', 1, 1),
+('Зал', 1, 3),
+('Спальня', 2, 2);
 
 INSERT INTO books (title, author_id, genre_id, shelf_id, publisher, publish_year, pages, is_read) VALUES
 ('Мастер и Маргарита', 1, 1, 1, 'АСТ', 2018, 480, TRUE),
-('Война и мир', 2, 2, 1, 'Эксмо', 2019, 1225, FALSE),
-('Преступление и наказание', 3, 2, 2, 'Азбука', 2020, 672, TRUE),
-('Евгений Онегин', 4, 3, 2, 'АСТ', 2017, 320, TRUE),
-('Вишнёвый сад', 5, 4, 3, 'Эксмо', 2021, 192, FALSE),
-('Мёртвые души', 6, 5, 3, 'Азбука', 2016, 352, TRUE),
-('Герой нашего времени', 7, 1, 1, 'АСТ', 2022, 288, FALSE);
+('Собачье сердце', 1, 1, 1, 'Эксмо', 2019, 320, TRUE),
+('Идиот', 2, 1, 1, 'Азбука', 2015, 640, FALSE),
+('1984', 3, 2, 2, 'АСТ', 2021, 318, TRUE),
+('Пикник на обочине', 4, 2, 2, 'АСТ', 2020, 256, TRUE),
+('Оно', 5, 4, 3, 'АСТ', 2017, 1248, FALSE),
+('Последнее желание', 6, 3, 3, 'АСТ', 2020, 320, TRUE);
 
 INSERT INTO readers (name, phone) VALUES
-('Иванов Алексей', '+7-900-111-22-33'),
-('Петрова Мария', '+7-900-222-33-44'),
-('Сидоров Дмитрий', '+7-900-333-44-55');
+('Дмитрий (одногруппник)', '89214561122'),
+('Елена Петровна', '89117893344'),
+('Максим', '89523331209');
+
+INSERT INTO loans (book_id, reader_id, issue_date, due_date, return_date) VALUES
+(1, 1, '2026-10-12', '2026-10-26', '2026-10-25'), 
+(5, 2, '2026-11-15', '2026-12-01', NULL),   
+(7, 3, '2026-11-28', '2026-12-12', NULL); 
